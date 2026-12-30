@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ポケカ デッキ画像ビューアー</title>
+    <!-- 見た目を決めるCSSファイルを読み込み -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- 上部のタイトルバー -->
+    <header class="header">
+      <div class="container header-inner">
+        <div class="brand">
+          <span class="pokeball-icon" aria-hidden="true"></span>
+          <div>
+            <h1>ポケカ デッキ画像ビューアー</h1>
+            <p class="subtitle">軽量＆高速表示バージョン</p>
+          </div>
+        </div>
+        <div id="status-badge" class="status-badge">
+          <span id="status-dot" class="dot is-ready"></span>
+          <span id="status-text">待機中</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- メインの操作・表示エリア -->
+    <main class="container main-content">
+      <!-- デッキコード入力フォーム -->
+      <section class="panel">
+        <form id="deck-form" class="deck-form">
+          <div class="form-row">
+            <label for="deck-code-input" class="form-label">
+              ポケモンカード公式 デッキコード
+            </label>
+            <a
+              href="https://www.pokemon-card.com/deck/deck.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="external-link"
+            >
+              公式デッキ作成ツール ↗
+            </a>
+          </div>
+
+          <div class="input-group">
+            <div class="input-wrapper">
+              <input
+                type="text"
+                id="deck-code-input"
+                class="code-input"
+                placeholder="例: MMSRMp-ZgRt6a-MyX2yU"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              />
+              <button
+                type="button"
+                id="clear-btn"
+                class="clear-btn is-hidden"
+                aria-label="入力をクリア"
+              >
+                ×
+              </button>
+            </div>
+            <button type="submit" id="load-btn" class="btn btn-primary">
+              読み込む
+            </button>
+          </div>
+
+          <!-- お試しボタン -->
+          <div class="sample-row">
+            <span class="sample-label">お試し:</span>
+            <button
+              type="button"
+              class="sample-btn"
+              data-sample="MMSRMp-ZgRt6a-MyX2yU"
+            >
+              MMSRMp-ZgRt6a-MyX2yU
+            </button>
+            <button
+              type="button"
+              class="sample-btn"
+              data-sample="FkVVkV-fZujgF-bFVd5k"
+            >
+              FkVVkV-fZujgF-bFVd5k
+            </button>
+            <button
+              type="button"
+              id="demo-btn"
+              class="sample-btn is-demo"
+            >
+              デモデータ表示
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 読み込み中の表示 -->
+      <div id="loading-box" class="panel center-box is-hidden">
+        <div class="spinner"></div>
+        <p class="loading-title">デッキデータを取得中...</p>
+        <p id="loading-detail" class="muted-text">公式サイトへ接続しています</p>
+      </div>
+
+      <!-- エラー表示 -->
+      <div id="error-box" class="error-box is-hidden" role="alert">
+        <strong id="error-title">読み込みエラー</strong>
+        <p id="error-message"></p>
+      </div>
+
+      <!-- デッキ結果エリア -->
+      <section id="result-section" class="is-hidden">
+        <div class="panel result-header">
+          <div class="result-code-wrap">
+            <span class="tag">DECK LIST</span>
+            <h2>コード: <span id="display-code" class="mono"></span></h2>
+          </div>
+
+          <div class="result-stats">
+            <span class="stat-pill">
+              種類: <strong id="unique-count">0</strong>種
+            </span>
+            <span class="stat-pill">
+              合計: <strong id="total-count" class="accent-red">0</strong>枚
+            </span>
+
+            <!-- 表示モード切り替え -->
+            <div class="view-switch">
+              <button
+                type="button"
+                id="mode-grouped-btn"
+                class="switch-btn is-active"
+              >
+                まとめて表示
+              </button>
+              <button
+                type="button"
+                id="mode-expanded-btn"
+                class="switch-btn"
+              >
+                全枚数展開
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- カード画像が並ぶグリッド -->
+        <div id="cards-grid" class="cards-grid"></div>
+      </section>
+    </main>
+
+    <!-- カード拡大モーダル -->
+    <div id="modal" class="modal is-hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-header">
+          <strong id="modal-title">カード詳細</strong>
+          <button type="button" id="close-modal-btn" class="modal-close">
+            ×
+          </button>
+        </div>
+        <div class="modal-body">
+          <img id="modal-img" src="" alt="拡大カード画像" class="modal-img" />
+          <div class="modal-meta">
+            <div><span>カードID:</span> <span id="modal-id" class="mono"></span></div>
+            <div><span>採用枚数:</span> <strong id="modal-count" class="accent-red"></strong></div>
+            <div class="modal-url-wrap">
+              <span>画像URL:</span>
+              <a
+                id="modal-url"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+              ></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 動きを決めるJavaScriptファイルを読み込み -->
+    <script src="app.js"></script>
+  </body>
+</html>
